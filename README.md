@@ -32,3 +32,5 @@ This site can be hosted directly from GitHub Pages:
 4. Select the `main` branch and the `/ (root)` folder, then click **Save**.
 
 The root `CNAME` file is already configured for `allrounderapp.com`. Point that domain's DNS records to GitHub Pages if the custom domain is not already connected.
+
+Android App Links association is served from `.well-known/assetlinks.json` at the site root. Shared `/profile/<UUID>` URLs use the root `404.html` fallback to offer an Android app link, with Google Play as the fallback when the app is not installed.

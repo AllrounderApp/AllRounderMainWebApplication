@@ -179,12 +179,34 @@
       }
     </style>
     <script>
-      // SPA redirect for GitHub Pages — only for known app routes
+      // Route shared profiles to the app; send other known pages to the static site.
       (function () {
         var knownRoutes = ['/', '/about-us', '/contact', '/terms-conditions', '/privacy-policy'];
         var path = window.location.pathname;
         // Normalise trailing slash
         var normalised = path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path;
+        var profileMatch = normalised.match(/^\/profile\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+
+        if (profileMatch) {
+          document.addEventListener('DOMContentLoaded', function () {
+            var button = document.querySelector('.btn-home');
+            var fallbackUrl = 'https://play.google.com/store/apps/details?id=com.Allrounder.App';
+            var l = window.location;
+            button.href =
+              'intent://' + l.host + normalised + l.search + l.hash +
+              '#Intent;scheme=https;package=com.Allrounder.App;S.browser_fallback_url=' +
+              encodeURIComponent(fallbackUrl) + ';end';
+            button.lastChild.textContent = ' Open in AllRounder';
+            document.querySelector('.illus-wrap').hidden = true;
+            document.querySelector('.error-badge').hidden = true;
+            document.querySelector('.title').textContent = 'Open this profile in AllRounder';
+            document.querySelector('.subtitle').textContent =
+              'View this shared profile in the AllRounder app.';
+            document.title = 'Open profile — AllRounder';
+          });
+          return;
+        }
+
         if (knownRoutes.indexOf(normalised) !== -1 || normalised === '') {
           var l = window.location;
           l.replace(
@@ -206,12 +228,12 @@
     <div class="card">
       <!-- Logo -->
       <div class="logo-wrap">
-        <img src="/LOGO.webp" alt="AllRounder" class="logo" />
+        <img src="/public/LOGO.webp" alt="AllRounder" class="logo" />
       </div>
 
       <!-- 404 illustration -->
       <div class="illus-wrap">
-        <img src="/404.svg" alt="404 illustration" />
+        <img src="/public/404.svg" alt="404 illustration" />
       </div>
 
       <!-- Badge -->
