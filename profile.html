@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f8fc" />
+    <meta name="description" content="View this public AllRounder profile, skills, and reviews." />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="AllRounder profile" />
+    <meta property="og:description" content="View this public AllRounder profile, skills, and reviews." />
+    <meta property="og:image" content="https://allrounderapp.com/public/LOGO.webp" />
+    <link rel="icon" type="image/png" href="/public/LOGO.png" />
+    <link rel="stylesheet" href="/profile.css" />
+    <title>AllRounder profile</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="AllRounder home">
+        <img src="/public/LOGO.webp" alt="" />
+        <span>ALLROUNDER</span>
+      </a>
+      <a class="header-link" href="https://play.google.com/store/apps/details?id=com.Allrounder.App">Get the app</a>
+    </header>
+
+    <main class="page-shell">
+      <div id="profile-state" class="state-card" role="status" aria-live="polite">
+        <span class="loader" aria-hidden="true"></span>
+        <p>Loading profile…</p>
+      </div>
+
+      <div id="profile-error" class="state-card error-card" role="alert" hidden>
+        <div class="error-mark" aria-hidden="true">!</div>
+        <h1 id="error-title">Profile unavailable</h1>
+        <p id="error-message">We couldn't load this profile. Please check the link and try again.</p>
+        <a class="button button-secondary" href="/">Back to AllRounder</a>
+      </div>
+
+      <article id="profile-content" class="profile-content" hidden>
+        <section class="profile-hero" aria-labelledby="profile-name">
+          <div class="hero-topline">
+            <a class="back-link" href="/" aria-label="Back to AllRounder home">← AllRounder</a>
+            <span class="public-label"><span class="public-dot"></span> Public profile</span>
+          </div>
+
+          <div class="identity">
+            <div class="avatar-wrap">
+              <img id="profile-avatar" class="avatar" alt="" hidden />
+              <span id="profile-initials" class="avatar-initials" aria-hidden="true"></span>
+            </div>
+            <div class="identity-copy">
+              <div class="name-row">
+                <h1 id="profile-name"></h1>
+                <span id="verified-badge" class="verified-badge" hidden>
+                  <span aria-hidden="true">✓</span> Verified
+                </span>
+              </div>
+              <p id="profile-handle" class="profile-handle" hidden></p>
+              <p id="profile-role" class="profile-role" hidden></p>
+              <p id="profile-location" class="profile-location" hidden></p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a id="open-app" class="button button-primary" href="#">
+              <span aria-hidden="true">↗</span> Open in AllRounder
+            </a>
+            <button id="copy-link" class="button button-secondary" type="button">Copy profile link</button>
+            <span id="copy-status" class="copy-status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <section id="stats" class="stats-grid" aria-label="Profile statistics">
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">★</span>
+            <div><strong id="profile-rating">—</strong><span id="rating-label">Rating</span></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon work-icon" aria-hidden="true">✓</span>
+            <div><strong id="completed-count">—</strong><span>Completed work</span></div>
+          </div>
+        </section>
+
+        <section id="about-card" class="content-card" hidden>
+          <div class="section-heading">
+            <span class="section-kicker">GET TO KNOW THEM</span>
+            <h2>About</h2>
+          </div>
+          <p id="profile-bio" class="bio"></p>
+          <a id="profile-website" class="website-link" target="_blank" rel="noopener noreferrer" hidden></a>
+        </section>
+
+        <section id="skills-card" class="content-card" hidden>
+          <div class="section-heading">
+            <span class="section-kicker">WHAT THEY DO</span>
+            <h2>Skills &amp; expertise</h2>
+          </div>
+          <ul id="skills-list" class="skills-list"></ul>
+        </section>
+
+        <section id="reviews-card" class="content-card" hidden>
+          <div class="section-heading review-heading">
+            <div>
+              <span class="section-kicker">COMMUNITY FEEDBACK</span>
+              <h2>Reviews</h2>
+            </div>
+            <span id="review-count" class="review-count"></span>
+          </div>
+          <div id="reviews-list" class="reviews-list"></div>
+        </section>
+
+        <p class="privacy-note">This page shows public profile information only. Private contact, payment, and precise location details are not displayed.</p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>© <span id="current-year"></span> AllRounder</span>
+      <a href="/privacy-policy.html">Privacy</a>
+    </footer>
+    <script src="/profile.js"></script>
+  </body>
+</html>

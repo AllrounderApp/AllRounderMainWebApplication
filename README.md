@@ -9,16 +9,17 @@ AllRounder is a static HTML, CSS, and JavaScript marketing website for the local
 - `contact.html` - Contact page
 - `privacy-policy.html` - Privacy policy
 - `terms-conditions.html` - Terms and conditions
+- `profile.html` - Public profile page loaded by Supabase user ID
 
 ## Local preview
 
-Serve the project directory with any static web server. For example:
+Run the local server with GitHub Pages-style fallback routing:
 
 ```powershell
-python -m http.server 8000
+python serve.py
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://127.0.0.1:8765`. This serves `404.html` for unknown paths, matching GitHub Pages behavior so shared profile URLs can be tested locally.
 
 The site has no React runtime, bundler, package manager, or build step. Its only browser-side behavior is in `script.js`, which handles the mobile navigation, FAQ accordion, and active navigation state.
 
@@ -33,4 +34,6 @@ This site can be hosted directly from GitHub Pages:
 
 The root `CNAME` file is already configured for `allrounderapp.com`. Point that domain's DNS records to GitHub Pages if the custom domain is not already connected.
 
-Android App Links association is served from `.well-known/assetlinks.json` at the site root. Keep `.nojekyll` at the site root so GitHub Pages publishes the dot-prefixed association directory. For shared links ending in a UUID, the root `404.html` automatically attempts to open the Android app and keeps an “Open in AllRounder” button as a fallback if the browser blocks automatic app launches. If the app is not installed, the Android intent falls back to Google Play.
+Android App Links association is served from `.well-known/assetlinks.json` at the site root. Keep `.nojekyll` at the site root so GitHub Pages publishes the dot-prefixed association directory. For shared links ending in a UUID, the root `404.html` attempts to open the Android app and falls back to a public profile page for `/profile/<UUID>` links or Google Play for other share links.
+
+Shared `/profile/<UUID>` links load `profile.html` when the app is unavailable. Opening that route inside AllRounder also requires the Android app to ship a matching profile App Link intent filter and profile deep-link handler. The web page reads only an explicit public-field allowlist from Supabase using the public anon key and the existing public-read RLS policies; it never requests email, phone, escrow, or precise coordinates. Never put a Supabase service-role key in this static site.

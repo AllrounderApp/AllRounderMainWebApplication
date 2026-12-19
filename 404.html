@@ -187,8 +187,39 @@
         // Normalise trailing slash
         var normalised = path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path;
         var routeSegments = normalised.split('/');
+        var profileMatch = normalised.match(/^\/profile\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
         var hasUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
           .test(routeSegments[routeSegments.length - 1]);
+
+        if (profileMatch) {
+          var l = window.location;
+          var profileUrl = l.protocol + '//' + l.host + '/profile.html?id=' +
+            encodeURIComponent(profileMatch[1]);
+
+          if (/Android/i.test(window.navigator.userAgent)) {
+            document.documentElement.classList.add('app-link-redirect');
+            var appUrl =
+              'intent://' + l.host + normalised + l.search + l.hash +
+              '#Intent;scheme=https;package=com.Allrounder.App;S.browser_fallback_url=' +
+              encodeURIComponent(profileUrl) + ';end';
+            var fallbackToProfile = function () {
+              if (!document.hidden && window.location.pathname === normalised) {
+                window.location.replace(profileUrl);
+              }
+            };
+
+            document.addEventListener('visibilitychange', function () {
+              if (document.visibilityState === 'visible') {
+                fallbackToProfile();
+              }
+            });
+            window.location.replace(appUrl);
+            window.setTimeout(fallbackToProfile, 1200);
+          } else {
+            window.location.replace(profileUrl);
+          }
+          return;
+        }
 
         if (routeSegments.length > 2 && hasUuid) {
           document.documentElement.classList.add('app-link-redirect');
