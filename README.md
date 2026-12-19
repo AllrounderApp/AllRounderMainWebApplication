@@ -33,4 +33,4 @@ This site can be hosted directly from GitHub Pages:
 
 The root `CNAME` file is already configured for `allrounderapp.com`. Point that domain's DNS records to GitHub Pages if the custom domain is not already connected.
 
-Android App Links association is served from `.well-known/assetlinks.json` at the site root. Keep `.nojekyll` at the site root so GitHub Pages publishes the dot-prefixed association directory. Shared links with a UUID path segment (for example, `/profile/<UUID>` or `/post/<UUID>`) use the root `404.html` fallback to offer an Android app link, with Google Play as the fallback when the app is not installed.
+Android App Links association is served from `.well-known/assetlinks.json` at the site root. Keep `.nojekyll` at the site root so GitHub Pages publishes the dot-prefixed association directory. For shared links ending in a UUID, the root `404.html` automatically attempts to open the Android app and keeps an “Open in AllRounder” button as a fallback if the browser blocks automatic app launches. If the app is not installed, the Android intent falls back to Google Play.

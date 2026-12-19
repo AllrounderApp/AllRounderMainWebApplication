@@ -163,6 +163,7 @@
         to   { opacity: 1; transform: translateY(0); }
       }
       .card > * { animation: float-in 0.5s ease both; }
+      html.app-link-redirect:not(.app-link-ready) .card { visibility: hidden; }
       .logo-wrap   { animation-delay: 0ms; }
       .illus-wrap  { animation-delay: 80ms; }
       .error-badge { animation-delay: 160ms; }
@@ -190,10 +191,12 @@
           .test(routeSegments[routeSegments.length - 1]);
 
         if (routeSegments.length > 2 && hasUuid) {
+          document.documentElement.classList.add('app-link-redirect');
           document.addEventListener('DOMContentLoaded', function () {
             var button = document.querySelector('.btn-home');
             var fallbackUrl = 'https://play.google.com/store/apps/details?id=com.Allrounder.App';
             var l = window.location;
+            var isAndroid = /Android/i.test(window.navigator.userAgent);
             button.href =
               'intent://' + l.host + normalised + l.search + l.hash +
               '#Intent;scheme=https;package=com.Allrounder.App;S.browser_fallback_url=' +
@@ -201,10 +204,18 @@
             button.lastChild.textContent = ' Open in AllRounder';
             document.querySelector('.illus-wrap').hidden = true;
             document.querySelector('.error-badge').hidden = true;
-            document.querySelector('.title').textContent = 'Open this link in AllRounder';
+            document.querySelector('.title').textContent =
+              isAndroid ? 'Opening in AllRounder…' : 'Open this link in AllRounder';
             document.querySelector('.subtitle').textContent =
-              'View this shared content in the AllRounder app.';
-            document.title = 'Open in AllRounder';
+              isAndroid
+                ? 'If the app does not open automatically, tap below.'
+                : 'View this shared content in the AllRounder app.';
+            document.title = isAndroid ? 'Opening in AllRounder' : 'Open in AllRounder';
+            document.documentElement.classList.add('app-link-ready');
+
+            if (isAndroid) {
+              window.location.replace(button.href);
+            }
           });
           return;
         }
