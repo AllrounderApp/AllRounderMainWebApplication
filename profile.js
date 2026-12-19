@@ -1,9 +1,10 @@
 (function () {
   'use strict';
 
-  var SUPABASE_URL = 'https://kpkvpictthdtpzeqkulw.supabase.co';
-  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtwa3ZwaWN0dGhkdHB6ZXFrdWx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4MzczODUsImV4cCI6MjA4MDQxMzM4NX0.6DU5ymikhZlUbruCwR3MXLYjWtKnLjazTBAuX0SyLAA';
-  var PROFILE_FIELDS = 'id,full_name,username,website,avatar_url,role,bio,location,skills,verified,rating,total_completed';
+  var SUPABASE_URL = 'https://ychvrjutggdckfzldvsa.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljaHZyanV0Z2dkY2tmemxkdnNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MDE3MDgsImV4cCI6MjEwMTA3NzcwOH0.N3asFx0Nb_QjB2FJVmoqKYd85PVmvNN0Aggi6BuhELs';
+  var PROFILE_FIELDS = 'id,generated_username,full_name,username,website,avatar_url,role,bio,location,skills,verified,rating,total_completed';
+  var LEGACY_PROFILE_FIELDS = 'id,full_name,username,website,avatar_url,role,bio,location,skills,verified,rating,total_completed';
   var PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.Allrounder.App';
   var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -231,9 +232,10 @@
 
     renderSkills(profile.skills);
 
-    var profileUrl = window.location.origin + '/profile/' + encodeURIComponent(profile.id);
+    var profileSlug = profile.generated_username || profile.id;
+    var profileUrl = window.location.origin + '/profile/' + encodeURIComponent(profileSlug);
     elements.openApp.href =
-      'intent://allrounderapp.com/profile/' + encodeURIComponent(profile.id) +
+      'intent://allrounderapp.com/profile/' + encodeURIComponent(profileSlug) +
       '#Intent;scheme=https;package=com.Allrounder.App;S.browser_fallback_url=' +
       encodeURIComponent(PLAY_STORE_URL) + ';end';
     if (!/Android/i.test(window.navigator.userAgent)) {
@@ -241,7 +243,7 @@
     }
 
     if (window.location.pathname === '/profile.html') {
-      window.history.replaceState(null, '', '/profile/' + encodeURIComponent(profile.id));
+      window.history.replaceState(null, '', '/profile/' + encodeURIComponent(profileSlug));
     }
 
     document.title = name + ' | AllRounder';
@@ -270,16 +272,25 @@
 
   async function loadProfile() {
     document.getElementById('current-year').textContent = String(new Date().getFullYear());
-    var profileId = new URLSearchParams(window.location.search).get('id') ||
-      window.location.pathname.split('/').filter(Boolean).pop();
+    var searchParams = new URLSearchParams(window.location.search);
+    var profileId = searchParams.get('id');
+    var profileUsername = searchParams.get('username');
+    var pathIdentifier = window.location.pathname.split('/').filter(Boolean).pop();
+    profileUsername = profileUsername || (!profileId ? pathIdentifier : null);
 
-    if (!profileId || !UUID_PATTERN.test(profileId)) {
-      showError('Invalid profile link', 'This link does not contain a valid profile ID.');
+    if ((!profileId && !profileUsername) ||
+        (profileId && !UUID_PATTERN.test(profileId)) ||
+        (profileUsername && (profileUsername.length > 128 || /[\/\u0000-\u001f]/.test(profileUsername)))) {
+      showError('Invalid profile link', 'This link does not contain a valid profile username.');
       return;
     }
 
-    var profileResource = 'profiles?select=' + encodeURIComponent(PROFILE_FIELDS) +
-      '&id=eq.' + encodeURIComponent(profileId) + '&limit=1';
+    var profileQuery = new URLSearchParams();
+    profileQuery.set('select', profileUsername ? PROFILE_FIELDS : LEGACY_PROFILE_FIELDS);
+    profileQuery.set(profileUsername ? 'generated_username' : 'id',
+      'eq.' + (profileUsername || profileId));
+    profileQuery.set('limit', '1');
+    var profileResource = 'profiles?' + profileQuery.toString();
 
     try {
       var profiles = await fetchJson(profileResource);
