@@ -180,21 +180,37 @@
       }
     </style>
     <script>
-      // Route shared UUID links to the app; send known pages to the static site.
+      // Route shared profile links to the profile page/app; send known pages to the static site.
       (function () {
         var knownRoutes = ['/', '/about-us', '/contact', '/terms-conditions', '/privacy-policy'];
         var path = window.location.pathname;
         // Normalise trailing slash
         var normalised = path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path;
         var routeSegments = normalised.split('/');
-        var profileMatch = normalised.match(/^\/profile\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+        var profileMatch = normalised.match(/^\/profile\/([^/]+)$/i);
         var hasUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
           .test(routeSegments[routeSegments.length - 1]);
 
         if (profileMatch) {
           var l = window.location;
-          var profileUrl = l.protocol + '//' + l.host + '/profile.html?id=' +
-            encodeURIComponent(profileMatch[1]);
+          var profileIdentifier;
+          try {
+            profileIdentifier = decodeURIComponent(profileMatch[1]);
+          } catch (error) {
+            console.warn('[ProfileRoute] Invalid encoded profile name:', error);
+            profileMatch = null;
+          }
+        }
+
+        if (profileMatch) {
+          var l = window.location;
+          var isLegacyProfileId =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+              .test(profileIdentifier);
+          var profileParams = new URLSearchParams();
+          profileParams.set(isLegacyProfileId ? 'id' : 'username', profileIdentifier);
+          var profileUrl = l.protocol + '//' + l.host + '/profile.html?' +
+            profileParams.toString();
 
           if (/Android/i.test(window.navigator.userAgent)) {
             document.documentElement.classList.add('app-link-redirect');
